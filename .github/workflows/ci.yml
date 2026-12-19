@@ -1,0 +1,17 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
+      - run: cmake -S . -B build -DUNIRATE_BUILD_TESTS=ON -DUNIRATE_BUILD_EXAMPLES=ON -DCMAKE_C_FLAGS="-Wall -Wextra -Werror -fsanitize=address,undefined"
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure
+      - run: cmake -S . -B rel -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS="-Wall -Wextra -Werror" && cmake --build rel && cmake --install rel --prefix "$RUNNER_TEMP/inst"
